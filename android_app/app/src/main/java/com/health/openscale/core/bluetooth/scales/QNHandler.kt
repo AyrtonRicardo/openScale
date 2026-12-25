@@ -515,9 +515,11 @@ class QNHandler : ScaleDeviceHandler() {
                     (record.ohm20kHz.leftLeg + record.ohm20kHz.rightLeg).toInt()
                 )
                 addRenphoComposition(m, record.weightKg, fat, male)
-                addSegments(m, QnEightElectrodeLib.composition(
-                    record.weightKg, user.bodyHeight, fat, male, record.ohm100kHz))
-                m[MeasurementType.VISCERAL_FAT] = QnEightElectrodeLib.visceralFat(bmi).toFloat()
+                QnEightElectrodeLib.composition(
+                    record.weightKg, user.bodyHeight, user.age, male, fat, record.ohm20kHz, record.ohm100kHz
+                )?.let { addSegments(m, it) }
+                m[MeasurementType.VISCERAL_FAT] =
+                    QnEightElectrodeLib.visceralFat(record.weightKg, bmi, fat, male).toFloat()
             }
         }
         sendResultToDisplay(m, record.weightKg, bmi, user.age)

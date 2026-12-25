@@ -570,7 +570,7 @@ class QNHandlerProtocolTest {
     }
 
     @Test
-    fun `8-electrode replay publishes composition and segments close to the GE app`() {
+    fun `8-electrode replay publishes the composition and segments of the GE app`() {
         val (handler, transport, callbacks) = eightElectrodeSession()
         handler.handleNotification(CHR_T2_NOTIFY,
             hex("10 14 FE 01 11 1D 4C") + ByteArray(12) + hex("9D"))
@@ -585,22 +585,19 @@ class QNHandlerProtocolTest {
         assertThat(m[MeasurementType.MUSCLE]!!.value).isWithin(0.1f).of(52.6f)
         assertThat(m[MeasurementType.BONE]!!.value).isWithin(0.05f).of(3.06f)
         assertThat(m[MeasurementType.VISCERAL_FAT]).isEqualTo(7f)
-        // The fit evaluated outside of the app, and the GE app's calculation it was fitted to.
-        fun segment(key: MeasurementType.Key<Kg>, fitted: Float, geApp: Float) {
-            assertThat(m[key]!!.value).isWithin(0.01f).of(fitted)
-            assertThat(m[key]!!.value).isWithin(0.1f * geApp).of(geApp)
-        }
-        segment(QNHandler.MUSCLE_MASS_LEFT_ARM, 3.38f, 3.37f)
-        segment(QNHandler.MUSCLE_MASS_RIGHT_ARM, 3.32f, 3.30f)
-        segment(QNHandler.MUSCLE_MASS_TORSO, 27.47f, 27.40f)
-        segment(QNHandler.MUSCLE_MASS_LEFT_LEG, 10.18f, 10.12f)
-        segment(QNHandler.MUSCLE_MASS_RIGHT_LEG, 10.12f, 10.09f)
-        segment(QNHandler.FAT_MASS_LEFT_ARM, 0.75f, 0.81f)
-        segment(QNHandler.FAT_MASS_RIGHT_ARM, 0.78f, 0.85f)
-        segment(QNHandler.FAT_MASS_TORSO, 6.96f, 7.10f)
-        segment(QNHandler.FAT_MASS_LEFT_LEG, 2.18f, 2.11f)
-        segment(QNHandler.FAT_MASS_RIGHT_LEG, 2.17f, 2.11f)
-        // The first arm in the frame has the higher resistance and is taken as the right one.
+        fun segment(key: MeasurementType.Key<Kg>, geApp: Float) =
+            assertThat(m[key]!!.value).isWithin(0.03f).of(geApp)
+        segment(QNHandler.MUSCLE_MASS_LEFT_ARM, 3.37f)
+        segment(QNHandler.MUSCLE_MASS_RIGHT_ARM, 3.30f)
+        segment(QNHandler.MUSCLE_MASS_TORSO, 27.40f)
+        segment(QNHandler.MUSCLE_MASS_LEFT_LEG, 10.12f)
+        segment(QNHandler.MUSCLE_MASS_RIGHT_LEG, 10.09f)
+        segment(QNHandler.FAT_MASS_LEFT_ARM, 0.81f)
+        segment(QNHandler.FAT_MASS_RIGHT_ARM, 0.85f)
+        segment(QNHandler.FAT_MASS_TORSO, 7.10f)
+        segment(QNHandler.FAT_MASS_LEFT_LEG, 2.11f)
+        segment(QNHandler.FAT_MASS_RIGHT_LEG, 2.11f)
+        // The first arm in the frame is the right one, as in the GE app.
         assertThat(m[QNHandler.MUSCLE_MASS_LEFT_ARM]!!.value)
             .isGreaterThan(m[QNHandler.MUSCLE_MASS_RIGHT_ARM]!!.value)
         assertThat(m[QNHandler.FAT_MASS_LEFT_ARM]!!.value)
